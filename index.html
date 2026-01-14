@@ -1,0 +1,757 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Posterior Crown Aesthetic Customizer (Mockup)</title>
+  <style>
+    :root{
+      --bg: #0b0f17;
+      --panel: rgba(255,255,255,.06);
+      --panel2: rgba(255,255,255,.10);
+      --text: rgba(255,255,255,.92);
+      --muted: rgba(255,255,255,.68);
+      --stroke: rgba(255,255,255,.18);
+      --shadow: 0 18px 50px rgba(0,0,0,.45);
+      --radius: 18px;
+      --radius2: 14px;
+      --focus: rgba(140, 182, 255, .55);
+      --good: rgba(118, 231, 170, .85);
+      --warn: rgba(255, 186, 120, .85);
+      font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+    }
+    body{
+      margin:0;
+      color: var(--text);
+      background: radial-gradient(1200px 900px at 20% 10%, rgba(120,170,255,.12), transparent 60%),
+                  radial-gradient(900px 700px at 90% 30%, rgba(255,170,120,.10), transparent 55%),
+                  radial-gradient(800px 800px at 60% 120%, rgba(140,255,210,.08), transparent 60%),
+                  var(--bg);
+      min-height: 100vh;
+      display:flex;
+      align-items:stretch;
+      justify-content:center;
+      padding: 28px 18px;
+      box-sizing:border-box;
+    }
+    .wrap{
+      width: min(1200px, 100%);
+      display:grid;
+      grid-template-columns: 1.1fr .9fr;
+      gap: 18px;
+    }
+    @media (max-width: 980px){ .wrap{ grid-template-columns: 1fr; } }
+
+    header{
+      grid-column: 1 / -1;
+      display:flex;
+      align-items:flex-end;
+      justify-content:space-between;
+      gap: 16px;
+      padding: 6px 4px 2px;
+    }
+    .title{ display:flex; flex-direction:column; gap: 6px; }
+    h1{ margin:0; font-size: 20px; letter-spacing: .2px; font-weight: 720; }
+    .sub{
+      margin:0;
+      font-size: 13px;
+      color: var(--muted);
+      line-height: 1.35;
+      max-width: 72ch;
+    }
+    .pillbar{ display:flex; gap: 10px; flex-wrap: wrap; justify-content:flex-end; }
+    .pill{
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+      border: 1px solid var(--stroke);
+      padding: 9px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      align-items:center;
+      gap: 8px;
+      box-shadow: 0 6px 18px rgba(0,0,0,.25);
+    }
+    .dot{
+      width: 9px; height: 9px; border-radius: 999px;
+      background: rgba(255,255,255,.35);
+      box-shadow: 0 0 0 3px rgba(255,255,255,.08);
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(255,255,255,.08), rgba(255,255,255,.04));
+      border: 1px solid var(--stroke);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      overflow:hidden;
+      position:relative;
+    }
+    .card .cardhead{
+      padding: 16px 16px 12px;
+      border-bottom: 1px solid rgba(255,255,255,.08);
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap: 12px;
+    }
+    .card .cardhead h2{ margin:0; font-size: 14px; font-weight: 700; letter-spacing:.2px; }
+    .card .cardhead .hint{ font-size: 12px; color: var(--muted); }
+    .card .body{ padding: 16px; }
+
+    .previewWrap{ display:grid; grid-template-rows: auto 1fr auto; gap: 14px; padding: 16px; }
+    .stage{
+      background: radial-gradient(700px 420px at 50% 35%, rgba(255,255,255,.10), rgba(255,255,255,.02) 60%, transparent 70%),
+                  linear-gradient(180deg, rgba(255,255,255,.06), rgba(0,0,0,.0));
+      border: 1px solid rgba(255,255,255,.10);
+      border-radius: var(--radius);
+      padding: 14px;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      min-height: 420px;
+      position:relative;
+      overflow:hidden;
+    }
+    .stage::after{
+      content:"";
+      position:absolute;
+      inset:-40%;
+      background: conic-gradient(from 180deg at 50% 50%,
+        rgba(255,255,255,.00), rgba(255,255,255,.04), rgba(255,255,255,.00),
+        rgba(255,255,255,.03), rgba(255,255,255,.00));
+      animation: spin 11s linear infinite;
+      filter: blur(22px);
+      opacity: .8;
+      pointer-events:none;
+    }
+    @keyframes spin{ to{ transform: rotate(360deg); } }
+    svg{ width: min(520px, 100%); height: auto; position:relative; z-index:1; filter: drop-shadow(0 18px 30px rgba(0,0,0,.55)); }
+
+    .legend{ display:flex; flex-wrap: wrap; gap: 10px; color: var(--muted); font-size: 12px; align-items:center; }
+    .chip{
+      display:flex; align-items:center; gap: 8px;
+      padding: 8px 10px;
+      border-radius: 999px;
+      border: 1px solid rgba(255,255,255,.12);
+      background: rgba(255,255,255,.04);
+    }
+    .swatch{ width: 12px; height: 12px; border-radius: 4px; border: 1px solid rgba(255,255,255,.24); background: rgba(255,255,255,.2); }
+
+    .grid{ display:grid; grid-template-columns: 1fr; gap: 12px; }
+    .row{
+      display:grid;
+      grid-template-columns: 1fr;
+      gap: 8px;
+      padding: 12px;
+      border-radius: var(--radius2);
+      border: 1px solid rgba(255,255,255,.10);
+      background: rgba(255,255,255,.04);
+    }
+    label{
+      font-size: 12px;
+      color: var(--muted);
+      display:flex;
+      justify-content:space-between;
+      gap: 10px;
+      align-items:baseline;
+    }
+    .value{
+      font-size: 12px;
+      color: rgba(255,255,255,.84);
+      font-variant-numeric: tabular-nums;
+    }
+    .help{
+      margin-top: -2px;
+      font-size: 12px;
+      color: rgba(255,255,255,.55);
+      line-height: 1.35;
+    }
+    select, input[type="range"]{ width: 100%; }
+    select{
+      appearance:none;
+      -webkit-appearance:none;
+      background: linear-gradient(180deg, rgba(255,255,255,.10), rgba(255,255,255,.05));
+      color: var(--text);
+      border: 1px solid rgba(255,255,255,.14);
+      padding: 10px 12px;
+      border-radius: 12px;
+      outline:none;
+      box-shadow: 0 8px 20px rgba(0,0,0,.25);
+    }
+    select:focus{ box-shadow: 0 0 0 4px var(--focus), 0 10px 22px rgba(0,0,0,.25); }
+    input[type="range"]{ accent-color: rgba(155,205,255,.95); }
+
+    .actions{ display:flex; gap: 10px; flex-wrap: wrap; margin-top: 2px; }
+    button{
+      border: 1px solid rgba(255,255,255,.14);
+      border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.12), rgba(255,255,255,.05));
+      color: var(--text);
+      padding: 10px 12px;
+      font-weight: 650;
+      font-size: 12px;
+      cursor:pointer;
+      box-shadow: 0 10px 26px rgba(0,0,0,.28);
+      transition: transform .08s ease, filter .12s ease;
+    }
+    button:hover{ filter: brightness(1.08); }
+    button:active{ transform: translateY(1px) scale(.99); }
+    .ghost{ background: rgba(255,255,255,.03); }
+
+    .summary{
+      margin-top: 10px;
+      border-top: 1px solid rgba(255,255,255,.08);
+      padding-top: 12px;
+      display:grid;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+      line-height: 1.35;
+    }
+    .summary strong{ color: rgba(255,255,255,.90); font-weight:700; }
+    .note{ margin-top: 10px; font-size: 12px; color: rgba(255,255,255,.62); }
+    .ok{ color: rgba(118, 231, 170, .85); font-weight: 700; }
+  </style>
+</head>
+
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Posterior Crown Aesthetic Customizer</h1>
+        <p class="sub">
+          Select your aesthetic preferences and preview the crown instantly.
+          <strong>Glaze is applied as a standard finishing step</strong> (not a selectable option).
+        </p>
+      </div>
+      <div class="pillbar" aria-label="status">
+        <div class="pill"><span class="dot" id="statusDot"></span><span id="statusText">Live Preview</span></div>
+        <div class="pill"><span class="dot" style="background:rgba(255,255,255,.28)"></span><span>Posterior Crown</span></div>
+      </div>
+    </header>
+
+    <section class="card" aria-label="preview">
+      <div class="cardhead">
+        <h2>Virtual Crown Preview</h2>
+        <div class="hint">Adjust settings → watch the crown update.</div>
+      </div>
+
+      <div class="previewWrap">
+        <div class="stage">
+          <svg viewBox="0 0 520 520" role="img" aria-label="Posterior crown visualization">
+            <defs>
+              <radialGradient id="baseGrad" cx="50%" cy="40%" r="60%">
+                <stop offset="0%" stop-color="#f4f0e6" stop-opacity="1"/>
+                <stop offset="55%" stop-color="#e6ddce" stop-opacity="1"/>
+                <stop offset="100%" stop-color="#cfc1ad" stop-opacity="1"/>
+              </radialGradient>
+
+              <radialGradient id="vignette" cx="50%" cy="45%" r="70%">
+                <stop offset="55%" stop-color="#000" stop-opacity="0"/>
+                <stop offset="100%" stop-color="#000" stop-opacity=".25"/>
+              </radialGradient>
+
+              <radialGradient id="highlightGrad" cx="45%" cy="35%" r="55%">
+                <stop offset="0%" stop-color="#ffffff" stop-opacity=".9"/>
+                <stop offset="40%" stop-color="#ffffff" stop-opacity=".35"/>
+                <stop offset="100%" stop-color="#ffffff" stop-opacity="0"/>
+              </radialGradient>
+
+              <radialGradient id="orangeStainGrad" cx="50%" cy="52%" r="52%">
+                <stop offset="0%" stop-color="#ff9a2e" stop-opacity=".55"/>
+                <stop offset="60%" stop-color="#ff9a2e" stop-opacity=".18"/>
+                <stop offset="100%" stop-color="#ff9a2e" stop-opacity="0"/>
+              </radialGradient>
+
+              <radialGradient id="brownStainGrad" cx="50%" cy="60%" r="58%">
+                <stop offset="0%" stop-color="#5b3a24" stop-opacity=".55"/>
+                <stop offset="65%" stop-color="#5b3a24" stop-opacity=".16"/>
+                <stop offset="100%" stop-color="#5b3a24" stop-opacity="0"/>
+              </radialGradient>
+
+              <linearGradient id="gingivalGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#d7b08a" stop-opacity="0"/>
+                <stop offset="62%" stop-color="#d7b08a" stop-opacity=".55"/>
+                <stop offset="100%" stop-color="#b9785d" stop-opacity=".8"/>
+              </linearGradient>
+
+              <linearGradient id="sheen" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0%" stop-color="#fff" stop-opacity=".18"/>
+                <stop offset="35%" stop-color="#fff" stop-opacity=".06"/>
+                <stop offset="100%" stop-color="#fff" stop-opacity="0"/>
+              </linearGradient>
+
+              <filter id="softBlur" x="-20%" y="-20%" width="140%" height="140%">
+                <feGaussianBlur stdDeviation="3"/>
+              </filter>
+              <filter id="microTexture" x="-10%" y="-10%" width="120%" height="120%">
+                <feTurbulence type="fractalNoise" baseFrequency=".9" numOctaves="2" seed="3" result="noise"/>
+                <feColorMatrix type="matrix" values="
+                  1 0 0 0 0
+                  0 1 0 0 0
+                  0 0 1 0 0
+                  0 0 0 .06 0" />
+                <feComposite operator="in" in2="noise"/>
+              </filter>
+            </defs>
+
+            <path id="crownOutline"
+              d="M260 58
+                 C360 60 432 132 450 226
+                 C470 334 410 430 310 458
+                 C280 466 240 466 210 458
+                 C110 430 50 334 70 226
+                 C88 132 160 60 260 58Z"
+              fill="url(#baseGrad)"
+              stroke="rgba(255,255,255,.18)"
+              stroke-width="2"
+            />
+
+            <path
+              d="M260 58
+                 C360 60 432 132 450 226
+                 C470 334 410 430 310 458
+                 C280 466 240 466 210 458
+                 C110 430 50 334 70 226
+                 C88 132 160 60 260 58Z"
+              fill="rgba(255,255,255,.02)"
+              filter="url(#microTexture)"
+              opacity=".9"
+            />
+
+            <g id="anatomy" opacity=".55">
+              <path d="M170 188 C210 160 250 160 290 188 C330 216 360 250 350 292 C340 338 300 362 260 362 C220 362 180 338 170 292 C160 250 130 216 170 188Z"
+                    fill="rgba(0,0,0,.06)" />
+              <path d="M260 142 C245 170 245 198 260 220 C275 198 275 170 260 142Z"
+                    fill="rgba(0,0,0,.07)" />
+              <path d="M208 250 C232 235 250 240 260 255 C270 240 288 235 312 250 C297 278 282 295 260 302 C238 295 223 278 208 250Z"
+                    fill="rgba(0,0,0,.06)" />
+              <path d="M160 270 C185 292 210 306 238 315" stroke="rgba(0,0,0,.13)" stroke-width="5" stroke-linecap="round" fill="none" opacity=".22"/>
+              <path d="M360 270 C335 292 310 306 282 315" stroke="rgba(0,0,0,.13)" stroke-width="5" stroke-linecap="round" fill="none" opacity=".22"/>
+              <path d="M212 170 C190 195 182 216 176 238" stroke="rgba(0,0,0,.10)" stroke-width="6" stroke-linecap="round" fill="none" opacity=".20"/>
+              <path d="M308 170 C330 195 338 216 344 238" stroke="rgba(0,0,0,.10)" stroke-width="6" stroke-linecap="round" fill="none" opacity=".20"/>
+            </g>
+
+            <g id="stains">
+              <path id="orangeStain"
+                d="M170 188 C210 160 250 160 290 188 C330 216 360 250 350 292 C340 338 300 362 260 362 C220 362 180 338 170 292 C160 250 130 216 170 188Z"
+                fill="url(#orangeStainGrad)" opacity="0.22" filter="url(#softBlur)"
+              />
+              <path id="brownStain"
+                d="M208 250 C232 235 250 240 260 255 C270 240 288 235 312 250 C297 278 282 295 260 302 C238 295 223 278 208 250Z"
+                fill="url(#brownStainGrad)" opacity="0.18" filter="url(#softBlur)"
+              />
+            </g>
+
+            <path id="gingivalRing"
+              d="M260 70
+                 C350 72 414 136 430 222
+                 C446 312 396 396 314 422
+                 C284 432 236 432 206 422
+                 C124 396 74 312 90 222
+                 C106 136 170 72 260 70Z"
+              fill="url(#gingivalGrad)"
+              opacity="0.20"
+            />
+
+            <g id="highlights" opacity="0.28">
+              <circle cx="180" cy="188" r="58" fill="url(#highlightGrad)"/>
+              <circle cx="340" cy="188" r="58" fill="url(#highlightGrad)"/>
+              <circle cx="260" cy="148" r="56" fill="url(#highlightGrad)"/>
+              <circle cx="220" cy="312" r="52" fill="url(#highlightGrad)"/>
+              <circle cx="300" cy="312" r="52" fill="url(#highlightGrad)"/>
+            </g>
+
+            <path id="sheenLayer"
+              d="M135 150
+                 C180 105 240 90 286 98
+                 C320 104 346 118 372 142
+                 C330 132 290 132 248 148
+                 C210 162 176 180 152 206
+                 C132 226 120 250 114 280
+                 C110 218 108 178 135 150Z"
+              fill="url(#sheen)"
+              opacity=".55"
+            />
+
+            <path
+              d="M260 58
+                 C360 60 432 132 450 226
+                 C470 334 410 430 310 458
+                 C280 466 240 466 210 458
+                 C110 430 50 334 70 226
+                 C88 132 160 60 260 58Z"
+              fill="url(#vignette)" opacity=".35"
+            />
+          </svg>
+        </div>
+
+        <div class="legend" aria-label="legend">
+          <div class="chip"><span class="swatch" id="swBase"></span>Base Shade</div>
+          <div class="chip"><span class="swatch" id="swGingival"></span>Gingival Tint</div>
+          <div class="chip"><span class="swatch" id="swOrange"></span>Occlusal Orange</div>
+          <div class="chip"><span class="swatch" id="swBrown"></span>Occlusal Brown</div>
+          <div class="chip"><span class="swatch" id="sw3d"></span>Cusp Highlights (3D Pop)</div>
+        </div>
+
+        <div class="note">
+          <span class="ok">Glaze</span> is automatically applied as part of finishing and is not selected here.
+        </div>
+      </div>
+    </section>
+
+    <aside class="card" aria-label="controls">
+      <div class="cardhead">
+        <h2>Doctor Controls</h2>
+        <div class="hint">Simple inputs, natural-looking output.</div>
+      </div>
+
+      <div class="body">
+        <div class="grid">
+
+          <div class="row">
+            <label for="shade">
+              Base Shade
+              <span class="value" id="shadeVal">A2</span>
+            </label>
+            <div class="help">Overall tooth shade (foundation).</div>
+            <select id="shade">
+              <option value="A1">A1 (High Value)</option>
+              <option value="A2" selected>A2</option>
+              <option value="A3">A3</option>
+              <option value="A3.5">A3.5</option>
+              <option value="B1">B1 (Bright)</option>
+              <option value="B2">B2</option>
+              <option value="C2">C2 (Cooler)</option>
+              <option value="D2">D2 (Warmer)</option>
+            </select>
+          </div>
+
+          <div class="row">
+            <label for="gingivalShade">
+              Gingival Tint
+              <span class="value" id="gingivalShadeVal">Natural</span>
+            </label>
+            <div class="help">Adds warmth near the margin for a more lifelike transition.</div>
+            <select id="gingivalShade">
+              <option value="none">None</option>
+              <option value="natural" selected>Natural</option>
+              <option value="warm">Warm</option>
+              <option value="deep">Deep</option>
+            </select>
+
+            <label for="gingivalIntensity">
+              Gingival Tint Amount
+              <span class="value" id="gingivalIntensityVal">20%</span>
+            </label>
+            <input id="gingivalIntensity" type="range" min="0" max="60" value="20" />
+          </div>
+
+          <div class="row">
+            <label>
+              Occlusal Stains
+              <span class="value" id="occlusalLabel">Balanced</span>
+            </label>
+            <div class="help">Adds depth in grooves and fossae. Keep subtle for the most natural look.</div>
+
+            <label for="orangeIntensity">
+              Orange (Warm depth)
+              <span class="value" id="orangeIntensityVal">22%</span>
+            </label>
+            <input id="orangeIntensity" type="range" min="0" max="65" value="22" />
+
+            <label for="brownIntensity">
+              Brown (Fissure depth)
+              <span class="value" id="brownIntensityVal">18%</span>
+            </label>
+            <input id="brownIntensity" type="range" min="0" max="65" value="18" />
+          </div>
+
+          <div class="row">
+            <label for="effects3d">
+              Cusp Highlights (3D Pop)
+              <span class="value" id="effects3dVal">28%</span>
+            </label>
+            <div class="help">Brightens high points for a clean, natural 3D effect.</div>
+            <input id="effects3d" type="range" min="0" max="70" value="28" />
+
+            <label for="effectsStyle">
+              Highlight Style
+              <span class="value" id="effectsStyleVal">Diffuse</span>
+            </label>
+            <select id="effectsStyle">
+              <option value="diffuse" selected>Diffuse (Natural)</option>
+              <option value="crisp">Crisp (Sharper)</option>
+              <option value="minimal">Minimal (Subtle)</option>
+            </select>
+          </div>
+
+          <div class="actions">
+            <button id="btnReset" class="ghost" type="button">Reset</button>
+            <button id="btnRandom" type="button">Surprise Me</button>
+            <button id="btnCopy" type="button">Copy Settings</button>
+          </div>
+
+          <div class="summary" aria-label="summary">
+            <div><strong>Lab Instructions Preview</strong></div>
+            <div id="rxText"></div>
+            <div class="note">(Mockup) This can become the “script” sent with the order.</div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    const SHADE_MAP = {
+      "A1": { light:"#f7f4ec", mid:"#efe7db", dark:"#d9cbb7" },
+      "A2": { light:"#f4f0e6", mid:"#e6ddce", dark:"#cfc1ad" },
+      "A3": { light:"#efe7db", mid:"#d9cbb7", dark:"#bda88e" },
+      "A3.5": { light:"#eadfce", mid:"#cebba0", dark:"#a98b6d" },
+      "B1": { light:"#f8f6f0", mid:"#efeae0", dark:"#d8cfbe" },
+      "B2": { light:"#f2eee4", mid:"#e2d8c9", dark:"#c6b49f" },
+      "C2": { light:"#f0efe9", mid:"#dcd7cb", dark:"#bdb6a7" },
+      "D2": { light:"#f2eadb", mid:"#decdb6", dark:"#be9d7c" }
+    };
+
+    const GINGIVAL_TONE = {
+      "none":   { top:"#d7b08a", bottom:"#b9785d", hueHint:"#00000000" },
+      "natural":{ top:"#d7b08a", bottom:"#b9785d", hueHint:"#c78e6a" },
+      "warm":   { top:"#e0aa77", bottom:"#c36e4b", hueHint:"#e19b6a" },
+      "deep":   { top:"#d18f62", bottom:"#a8563c", hueHint:"#c26f4e" }
+    };
+
+    const state = {
+      shade: "A2",
+      gingivalShade: "natural",
+      gingivalIntensity: 20,
+      orangeIntensity: 22,
+      brownIntensity: 18,
+      effects3d: 28,
+      effectsStyle: "diffuse"
+    };
+
+    const baseGradStops = Array.from(document.querySelectorAll("#baseGrad stop"));
+    const gingivalGradStops = Array.from(document.querySelectorAll("#gingivalGrad stop"));
+    const gingivalRing = $("gingivalRing");
+    const orangeStain = $("orangeStain");
+    const brownStain = $("brownStain");
+    const highlights = $("highlights");
+    const anatomy = $("anatomy");
+
+    const shadeSel = $("shade");
+    const gingivalShadeSel = $("gingivalShade");
+    const gingivalIntensity = $("gingivalIntensity");
+    const orangeIntensity = $("orangeIntensity");
+    const brownIntensity = $("brownIntensity");
+    const effects3d = $("effects3d");
+    const effectsStyle = $("effectsStyle");
+
+    const shadeVal = $("shadeVal");
+    const gingivalShadeVal = $("gingivalShadeVal");
+    const gingivalIntensityVal = $("gingivalIntensityVal");
+    const orangeIntensityVal = $("orangeIntensityVal");
+    const brownIntensityVal = $("brownIntensityVal");
+    const effects3dVal = $("effects3dVal");
+    const effectsStyleVal = $("effectsStyleVal");
+    const occlusalLabel = $("occlusalLabel");
+
+    const swBase = $("swBase");
+    const swGingival = $("swGingival");
+    const swOrange = $("swOrange");
+    const swBrown = $("swBrown");
+    const sw3d = $("sw3d");
+
+    const rxText = $("rxText");
+    const statusDot = $("statusDot");
+    const statusText = $("statusText");
+
+    function pct(n){ return `${Math.round(n)}%`; }
+
+    function setBaseGradient(shade){
+      const p = SHADE_MAP[shade] || SHADE_MAP["A2"];
+      baseGradStops[0].setAttribute("stop-color", p.light);
+      baseGradStops[1].setAttribute("stop-color", p.mid);
+      baseGradStops[2].setAttribute("stop-color", p.dark);
+      swBase.style.background = p.mid;
+    }
+
+    function setGingival(shadeKey, intensity){
+      const t = GINGIVAL_TONE[shadeKey] || GINGIVAL_TONE["natural"];
+      gingivalGradStops[0].setAttribute("stop-color", t.top);
+      gingivalGradStops[1].setAttribute("stop-color", t.top);
+      gingivalGradStops[2].setAttribute("stop-color", t.bottom);
+
+      const op = Math.max(0, Math.min(1, intensity / 100));
+      gingivalRing.setAttribute("opacity", op.toFixed(2));
+      swGingival.style.background = t.hueHint || t.bottom;
+    }
+
+    function setStains(orangePct, brownPct){
+      orangeStain.setAttribute("opacity", (orangePct/100).toFixed(2));
+      brownStain.setAttribute("opacity", (brownPct/100).toFixed(2));
+      swOrange.style.background = "#ff9a2e";
+      swBrown.style.background = "#5b3a24";
+
+      const sum = orangePct + brownPct;
+      occlusalLabel.textContent =
+        sum === 0 ? "None" :
+        sum < 35 ? "Light" :
+        sum < 70 ? "Balanced" : "Bold";
+    }
+
+    function set3DEffects(valPct, style){
+      const op = Math.max(0, Math.min(1, valPct/100));
+      highlights.setAttribute("opacity", op.toFixed(2));
+
+      if(style === "diffuse"){
+        anatomy.setAttribute("opacity", ".55");
+        sw3d.style.background = "#ffffff";
+        sw3d.style.opacity = ".85";
+      } else if(style === "crisp"){
+        anatomy.setAttribute("opacity", ".62");
+        sw3d.style.background = "#ffffff";
+        sw3d.style.opacity = "1";
+      } else {
+        anatomy.setAttribute("opacity", ".50");
+        sw3d.style.background = "#ffffff";
+        sw3d.style.opacity = ".55";
+      }
+    }
+
+    function updateLabels(){
+      shadeVal.textContent = state.shade;
+      gingivalShadeVal.textContent =
+        state.gingivalShade === "none" ? "None" :
+        state.gingivalShade.charAt(0).toUpperCase() + state.gingivalShade.slice(1);
+      gingivalIntensityVal.textContent = pct(state.gingivalIntensity);
+      orangeIntensityVal.textContent = pct(state.orangeIntensity);
+      brownIntensityVal.textContent = pct(state.brownIntensity);
+      effects3dVal.textContent = pct(state.effects3d);
+      effectsStyleVal.textContent =
+        state.effectsStyle === "diffuse" ? "Diffuse" :
+        state.effectsStyle === "crisp" ? "Crisp" : "Minimal";
+    }
+
+    function updateSummary(){
+      const gingivalLine =
+        state.gingivalShade === "none" || state.gingivalIntensity === 0
+          ? "Gingival tint: none"
+          : `Gingival tint: ${state.gingivalShade} @ ${pct(state.gingivalIntensity)}`;
+
+      const stainsLine =
+        (state.orangeIntensity === 0 && state.brownIntensity === 0)
+          ? "Occlusal stains: none"
+          : `Occlusal stains: Orange ${pct(state.orangeIntensity)}, Brown ${pct(state.brownIntensity)}`;
+
+      const effectsLine =
+        state.effects3d === 0
+          ? "Cusp highlights (3D Pop): off"
+          : `Cusp highlights (3D Pop): ${pct(state.effects3d)} (${effectsStyleVal.textContent})`;
+
+      rxText.innerHTML = `
+        <div><strong>Base shade:</strong> ${state.shade}</div>
+        <div><strong>${gingivalLine}</strong></div>
+        <div><strong>${stainsLine}</strong></div>
+        <div><strong>${effectsLine}</strong></div>
+        <div class="note"><strong>Finish:</strong> Standard glaze (automatic)</div>
+      `;
+    }
+
+    function flashStatus(){
+      statusDot.style.background = "rgba(118, 231, 170, .95)";
+      statusText.textContent = "Updated";
+      clearTimeout(flashStatus._t);
+      flashStatus._t = setTimeout(() => {
+        statusDot.style.background = "rgba(255,255,255,.35)";
+        statusText.textContent = "Live Preview";
+      }, 550);
+    }
+
+    function render(){
+      setBaseGradient(state.shade);
+      setGingival(state.gingivalShade, state.gingivalIntensity);
+      setStains(state.orangeIntensity, state.brownIntensity);
+      set3DEffects(state.effects3d, state.effectsStyle);
+      updateLabels();
+      updateSummary();
+      flashStatus();
+    }
+
+    shadeSel.addEventListener("change", (e) => { state.shade = e.target.value; render(); });
+    gingivalShadeSel.addEventListener("change", (e) => { state.gingivalShade = e.target.value; render(); });
+    gingivalIntensity.addEventListener("input", (e) => { state.gingivalIntensity = +e.target.value; render(); });
+    orangeIntensity.addEventListener("input", (e) => { state.orangeIntensity = +e.target.value; render(); });
+    brownIntensity.addEventListener("input", (e) => { state.brownIntensity = +e.target.value; render(); });
+    effects3d.addEventListener("input", (e) => { state.effects3d = +e.target.value; render(); });
+    effectsStyle.addEventListener("change", (e) => { state.effectsStyle = e.target.value; render(); });
+
+    $("btnReset").addEventListener("click", () => {
+      Object.assign(state, {
+        shade: "A2",
+        gingivalShade: "natural",
+        gingivalIntensity: 20,
+        orangeIntensity: 22,
+        brownIntensity: 18,
+        effects3d: 28,
+        effectsStyle: "diffuse"
+      });
+      shadeSel.value = state.shade;
+      gingivalShadeSel.value = state.gingivalShade;
+      gingivalIntensity.value = state.gingivalIntensity;
+      orangeIntensity.value = state.orangeIntensity;
+      brownIntensity.value = state.brownIntensity;
+      effects3d.value = state.effects3d;
+      effectsStyle.value = state.effectsStyle;
+      render();
+    });
+
+    $("btnRandom").addEventListener("click", () => {
+      const shades = Object.keys(SHADE_MAP);
+      const ging = Object.keys(GINGIVAL_TONE);
+      const styles = ["diffuse","crisp","minimal"];
+
+      state.shade = shades[Math.floor(Math.random()*shades.length)];
+      state.gingivalShade = ging[Math.floor(Math.random()*ging.length)];
+      state.gingivalIntensity = Math.floor(Math.random()*45);
+      state.orangeIntensity = Math.floor(Math.random()*55);
+      state.brownIntensity = Math.floor(Math.random()*55);
+      state.effects3d = Math.floor(Math.random()*55);
+      state.effectsStyle = styles[Math.floor(Math.random()*styles.length)];
+
+      shadeSel.value = state.shade;
+      gingivalShadeSel.value = state.gingivalShade;
+      gingivalIntensity.value = state.gingivalIntensity;
+      orangeIntensity.value = state.orangeIntensity;
+      brownIntensity.value = state.brownIntensity;
+      effects3d.value = state.effects3d;
+      effectsStyle.value = state.effectsStyle;
+
+      render();
+    });
+
+    $("btnCopy").addEventListener("click", async () => {
+      const payload = {
+        shade: state.shade,
+        gingivalTint: { shade: state.gingivalShade, amount: state.gingivalIntensity },
+        occlusalStains: { orange: state.orangeIntensity, brown: state.brownIntensity },
+        cuspHighlights3DPop: { amount: state.effects3d, style: state.effectsStyle },
+        finish: "standard glaze (automatic)"
+      };
+      try{
+        await navigator.clipboard.writeText(JSON.stringify(payload, null, 2));
+        statusDot.style.background = "rgba(255, 186, 120, .95)";
+        statusText.textContent = "Settings copied";
+        setTimeout(() => render(), 700);
+      } catch(e){
+        alert("Copy failed in this browser context.\n\n" + JSON.stringify(payload, null, 2));
+      }
+    });
+
+    render();
+  </script>
+</body>
+</html>
